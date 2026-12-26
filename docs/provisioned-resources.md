@@ -16,6 +16,7 @@ committed.
 | Default branch | `main` (`br-plain-union-b34jhwqt`) |
 | Database | `neondb` |
 | Migration head | `0010_outbox_lease` |
+| Development branch | `dev` (`br-fancy-boat-b3waa0lx`), schema only, own Neon Auth users |
 
 ## Neon Auth
 
@@ -37,7 +38,8 @@ https://ep-shiny-king-b3gh2lv3.neonauth.c-4.ap-southeast-1.aws.neon.tech
 
 ## Local credentials
 
-`neon env pull --file .env.local` wrote:
+Use the `dev` branch locally, never `main`.
+`neon env pull --branch dev --file .env.local` writes:
 
 - `DATABASE_URL`
 - `DATABASE_URL_UNPOOLED`
@@ -86,5 +88,5 @@ AUTH_ALGORITHMS=EdDSA
 5. Sign in through Neon Auth and confirm `GET /api/v1/me`.
 6. Test plan create/export and workout start/sync.
 
-Render is still running with feature flags disabled and without `DATABASE_URL`;
-do not enable the features there before moving to an always-on host.
+Production runs on Railway. The old Render service is still up with feature flags
+disabled and without `DATABASE_URL`; do not enable features there. Retire it.

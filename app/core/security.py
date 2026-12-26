@@ -28,3 +28,15 @@ async def require_api_key(
         return
     if not api_key or not secrets.compare_digest(api_key, configured):
         raise UnauthorizedError("API key tidak valid atau tidak dikirim.")
+
+
+async def require_metrics_token(request: Request) -> None:
+    """Require ``Authorization: Bearer <METRICS_TOKEN>`` when a token is set."""
+
+    configured = request.app.state.settings.metrics_token
+    if configured is None:
+        return
+    expected = f"Bearer {configured.get_secret_value()}".encode()
+    received = request.headers.get("Authorization", "").encode()
+    if not secrets.compare_digest(received, expected):
+        raise UnauthorizedError("Token metrics tidak valid atau tidak dikirim.")

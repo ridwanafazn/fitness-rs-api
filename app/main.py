@@ -6,7 +6,7 @@ import logging
 from contextlib import asynccontextmanager
 from typing import AsyncIterator, Optional
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -32,6 +32,7 @@ from app.core.middleware import (
     SecurityHeadersMiddleware,
 )
 from app.core.redis import redis_is_ready
+from app.core.security import require_metrics_token
 from app.db.session import database_is_ready, dispose_database, init_database
 from app.services.dataset import clear_dataset_cache, get_dataset
 
@@ -278,11 +279,16 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         )
 
     if app_settings.metrics_enabled:
-        Instrumentator().instrument(app).expose(
-            app,
-            endpoint="/metrics",
-            include_in_schema=False,
-        )
+        instrumentator = Instrumentator().instrument(app)
+        if app_settings.is_production and app_settings.metrics_token is None:
+            logger.warning("metrics_not_exposed_without_token")
+        else:
+            instrumentator.expose(
+                app,
+                endpoint="/metrics",
+                include_in_schema=False,
+                dependencies=[Depends(require_metrics_token)],
+            )
 
     return app
 

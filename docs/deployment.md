@@ -176,8 +176,8 @@ dependencies manually, install the Redis client extra (for example,
 ## Metrics
 
 `/metrics` is exposed by `prometheus-fastapi-instrumentator` when
-`METRICS_ENABLED=true`. In a public deployment, either keep it behind your
-platform's network controls or disable it and rely on platform metrics.
+`METRICS_ENABLED=true`. In production it returns `404` until `METRICS_TOKEN` is
+set; scrapers then send `Authorization: Bearer <token>`.
 
 ## Rollback
 
