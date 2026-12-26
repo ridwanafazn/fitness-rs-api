@@ -150,6 +150,8 @@ class Settings(BaseSettings):
 
     docs_enabled: bool = True
     metrics_enabled: bool = True
+    # Bearer token for /metrics. Production does not expose the endpoint without it.
+    metrics_token: Optional[SecretStr] = None
 
     @field_validator("ga_random_seed", mode="before")
     @classmethod
@@ -157,6 +159,11 @@ class Settings(BaseSettings):
         if value == "":
             return None
         return value
+
+    @field_validator("metrics_token", mode="before")
+    @classmethod
+    def _empty_metrics_token_is_none(cls, value):
+        return value or None
 
     @field_validator("dataset_path", mode="after")
     @classmethod

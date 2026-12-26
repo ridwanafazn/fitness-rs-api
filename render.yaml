@@ -9,7 +9,7 @@ services:
     buildCommand: pip install -r requirements.txt
     startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 1
     healthCheckPath: /ready
-    autoDeploy: true
+    autoDeploy: false
     envVars:
       - key: PYTHON_VERSION
         value: 3.12.8
@@ -22,7 +22,7 @@ services:
       - key: DOCS_ENABLED
         value: "true"
       - key: METRICS_ENABLED
-        value: "true"
+        value: "false"
       # Temporary migration compatibility: the old API used a wildcard.
       # Replace with the exact frontend origin once it is known.
       - key: CORS_ORIGINS

@@ -26,16 +26,16 @@ Total: **10 phases**.
 
 | Phase | Name | What is finished | Release | Status |
 |---|---|---|---|---|
-| P0.1 | Identity, profile, consent | Auth, profile, equipment, injuries, consent, delete/export | R1 | Backend done; FE pending |
-| P0.2 | Plan lifecycle | Save, history, versions, swap/lock, share, PDF/ICS | R1 | Backend done; FE pending |
-| P0.3 | Workout execution | Start/finish workout, set logs, notes, offline sync | R2 | Backend done; FE pending |
-| P0.4 | Feedback & safety | Ratings, difficulty, pain, unsafe reports, admin triage | R1 | Backend done; FE pending |
+| P0.1 | Identity, profile, consent | Auth, profile, equipment, injuries, consent, delete/export | R1 | Live |
+| P0.2 | Plan lifecycle | Save, history, versions, swap/lock, share, PDF/ICS | R1 | Live |
+| P0.3 | Workout execution | Start/finish workout, set logs, notes, offline sync | R2 | Live |
+| P0.4 | Feedback & safety | Ratings, difficulty, pain, unsafe reports, admin triage | R1 | Live |
 
 ### P1 — Retensi & kepercayaan
 
 | Phase | Name | What is finished | Release | Status |
 |---|---|---|---|---|
-| P1.1 | Progress & insights | Adherence, streak, volume, PRs, weekly review | R2 | Backend done; FE pending |
+| P1.1 | Progress & insights | Adherence, streak, volume, PRs, weekly review | R2 | Live |
 | P1.2 | Trainer workspace | Invite client, review plan, comments, consent-based access | R3 | Backend done; FE pending |
 | P1.3 | Notifications & integrations | Reminders, calendar, email/push/WhatsApp, health integrations | R3 | Backend done; FE/provider adapters pending |
 

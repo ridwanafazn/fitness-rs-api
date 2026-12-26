@@ -52,8 +52,8 @@ The existing recommendation API remains unchanged and public.
 
 - FastAPI `0.165`, Starlette `1.10`, Pydantic `2.14`, Python 3.12+
 - SQLAlchemy 2 + Alembic + psycopg 3 + PyJWT + ReportLab
-- 291 tests passing
-- Live API on Render, live frontend on Cloudflare Pages (`jymz.pages.dev`)
+- 293 tests passing (one needs `TEST_POSTGRES_URL`)
+- Live API on Railway, live frontend on Cloudflare Pages (`jymz.pages.dev`)
 - Existing endpoints remain compatible:
   - `POST /api/v1/recommendation/` (201)
   - `POST /api/v1/recommendation/by-focus` (201)
@@ -148,7 +148,7 @@ The existing recommendation API remains unchanged and public.
 | P0.2 Plan lifecycle | Implemented behind feature flag |
 | P0.3 Workout execution | Implemented behind feature flag |
 | P0.4 Feedback & safety | Implemented behind feature flag |
-| P1.1 Progress & insights | Implemented behind feature flag; needs frontend charts |
+| P1.1 Progress & insights | Implemented behind feature flag; frontend charts live |
 | P1.2 Trainer workspace | Implemented behind feature flag; needs frontend UI + manual trainer role |
 | P1.3 Notifications & integrations | Implemented behind feature flag; log/webhook delivery + Strava only |
 | P2.1 Organizations (free) | Implemented behind feature flag; no billing/payments, aggregate-only admin summary |

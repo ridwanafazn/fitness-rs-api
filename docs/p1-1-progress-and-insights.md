@@ -120,11 +120,13 @@ Response contains:
 
 P1.1 uses **rebuild-on-read** for correctness:
 
-1. `refresh_progress` deletes daily metrics in the requested range.
-2. Recomputes them from completed workouts/sets.
-3. Rebuilds weekly reviews for the affected weeks.
-4. Rebuilds all-time personal records.
-5. Commits.
+1. `refresh_progress` locks the user row, so parallel requests for one user run
+   one at a time instead of colliding on unique keys.
+2. Deletes daily metrics in the requested range.
+3. Recomputes them from completed workouts/sets.
+4. Rebuilds weekly reviews for the affected weeks.
+5. Rebuilds all-time personal records.
+6. Commits and releases the lock.
 
 This is fast for the current data size and guarantees that deleted sets or
 workouts do not leave stale numbers. A scheduled job can call the same service

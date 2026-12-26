@@ -311,6 +311,31 @@ def test_metrics_endpoint_when_enabled(dataset_path: Path):
 
 
 @pytest.mark.integration
+def test_metrics_need_a_token_in_production(dataset_path: Path):
+    def build(token: str | None):
+        return create_app(
+            Settings(
+                environment="production",
+                dataset_path=dataset_path,
+                rate_limit_enabled=False,
+                metrics_enabled=True,
+                metrics_token=token,
+            )
+        )
+
+    for missing in (None, ""):
+        with TestClient(build(missing)) as client:
+            assert client.get("/metrics").status_code == 404
+
+    with TestClient(build("metrics-secret")) as client:
+        assert client.get("/metrics").status_code == 401
+        wrong = {"Authorization": "Bearer wrong"}
+        assert client.get("/metrics", headers=wrong).status_code == 401
+        right = {"Authorization": "Bearer metrics-secret"}
+        assert client.get("/metrics", headers=right).status_code == 200
+
+
+@pytest.mark.integration
 def test_default_cors_keeps_frontend_compatible(client):
     response = client.options(
         "/api/v1/recommendation/",

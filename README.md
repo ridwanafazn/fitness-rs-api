@@ -8,8 +8,8 @@ This repository is the production-hardened version of the backend used in the
 2025 undergraduate thesis *Sistem Rekomendasi Program Fitness Berbasis Aturan
 dan Algoritma Optimasi Genetika* (UIN Sunan Gunung Djati Bandung).
 
-- **Live API:** https://fitness-rs-api.onrender.com (Render free; cold start — see [`docs/hosting.md`](docs/hosting.md))
-- **Swagger UI:** https://fitness-rs-api.onrender.com/docs
+- **Live API:** https://jymz-api-production.up.railway.app (Railway free; cold start — see [`docs/hosting.md`](docs/hosting.md))
+- **Swagger UI:** https://jymz-api-production.up.railway.app/docs
 - **Health:** `/health`, readiness: `/ready`
 
 ---
@@ -319,6 +319,7 @@ All settings are environment variables (see `.env.example`):
 | `GA_RANDOM_SEED` | empty | Fixed seed for local research |
 | `DOCS_ENABLED` | `true` | Expose `/docs` and `/openapi.json` |
 | `METRICS_ENABLED` | `true` | Expose `/metrics` |
+| `METRICS_TOKEN` | – | Bearer token for `/metrics`; without it, production returns 404 |
 
 Production checklist:
 

@@ -59,7 +59,7 @@ still intentionally left for future work.
 - CSV path resolved from the project root, not the process CWD.
 - Dead `csv_loader.py`, `dependencies.py`, and empty `app/models` removed.
 - `pyproject.toml` with Ruff, mypy, pytest, and coverage configuration.
-- 291 tests covering rules, injuries, focus, fitness, dataset, GA, API, P0.1
+- 293 tests covering rules, injuries, focus, fitness, dataset, GA, API, P0.1
   auth/profile/consent, P0.2 plan lifecycle, P0.3 workout execution, P0.4
   feedback/safety, P1.1 progress, P1.2 trainer workspace, P1.3 notifications,
   P2.1 free organizations, P2.2 research, P2.3 ops/outbox lease, and SQLite
@@ -228,9 +228,9 @@ still intentionally left for future work.
 - Dataset is 222 exercises; hamstrings and neck are underrepresented.
 - Fitness weights are inherited from the thesis and are not clinically tuned.
 - No multi-expert validation, user study, or ablation in this engineering pass.
-- P0.1–P2.3 backend is implemented and Neon Auth/Postgres are provisioned, but
-  the frontend login/onboarding/plan screens are not built yet and the live
-  Render deployment remains flag-off.
+- P0.1–P1.1 are live on Railway with their frontend screens. P1.2–P2.3 are
+  implemented but flag-off, with no frontend. The old Render service is still up
+  with every flag off and should be retired.
 - Account deletion currently records a request; the hard-delete retention job
   is future work.
 - The global rate-limit middleware is IP-based; feedback/safety and
@@ -272,7 +272,6 @@ still intentionally left for future work.
 - The load-test script is a smoke test, not a capacity benchmark.
 - SLO targets are informal for the free hobby deployment.
 - Share links are plan-wide, not per-version; no public discovery/social layer.
-- `/metrics` should be protected in a public deployment.
 - A shared Redis store is required for rate limiting across multiple instances.
 - The in-memory `limits` store is per-process; use Redis for multiple instances.
 - The legacy Experta notebook/engine is not part of runtime; it remains in git

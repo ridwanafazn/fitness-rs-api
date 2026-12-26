@@ -17,6 +17,7 @@ from app.db.models import (
     PersonalRecord,
     Profile,
     SetLog,
+    User,
     WeeklyReview,
     WorkoutExercise,
     WorkoutSession,
@@ -406,6 +407,13 @@ def refresh_progress(
     to_date: date,
     timezone_name: str,
 ) -> None:
+    # Rebuilds delete and reinsert rows, so parallel requests for one user would
+    # collide on the unique keys. Hold the user row until commit to run them one
+    # at a time. NO KEY UPDATE still lets other requests insert rows that
+    # reference the user. SQLite ignores the clause.
+    session.execute(
+        select(User.id).where(User.id == owner_user_id).with_for_update(key_share=True)
+    )
     _rebuild_daily_metrics(
         session,
         owner_user_id=owner_user_id,
