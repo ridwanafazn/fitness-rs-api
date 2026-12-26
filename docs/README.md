@@ -50,9 +50,9 @@ The existing recommendation API remains unchanged and public.
 
 ## Current baseline
 
-- FastAPI `0.165`, Starlette `1.10`, Pydantic `2.14`, Python 3.11+
+- FastAPI `0.165`, Starlette `1.10`, Pydantic `2.14`, Python 3.12+
 - SQLAlchemy 2 + Alembic + psycopg 3 + PyJWT + ReportLab
-- 288 tests passing
+- 291 tests passing
 - Live API on Render, live frontend on Cloudflare Pages (`jymz.pages.dev`)
 - Existing endpoints remain compatible:
   - `POST /api/v1/recommendation/` (201)

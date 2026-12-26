@@ -227,7 +227,8 @@ Response `201`:
 3. Exercise IDs must exist in the current dataset; display data comes from the
    dataset.
 4. Each day must have the expected exercise count for its focus
-   (cardio 3, specific body part 4, composite 5).
+   (cardio 1–3, specific body part 4, composite 5). Cardio is a range because
+   the optimizer trims it to one run or two indoor sessions.
 5. Swap/regenerate never relaxes injuries.
 6. Locked exercises survive regeneration.
 7. Share/public responses contain no owner PII or injury data.

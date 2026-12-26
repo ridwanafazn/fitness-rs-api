@@ -94,8 +94,8 @@ uvicorn app.main:app --reload
 
 Open http://127.0.0.1:8000/docs.
 
-> Python 3.11+ is required. The production container uses Python 3.12; CI runs
-> 3.11 and 3.12. Python 3.9/3.10 are end-of-life upstream.
+> Python 3.12+ is required by the pinned dependencies. The production container
+> and CI both use Python 3.12.
 
 ### Docker
 
@@ -760,7 +760,7 @@ The test suite covers:
   rate-limit fail-open/fail-closed, readiness fields
 - Alembic upgrade/downgrade on a fresh SQLite database
 
-CI runs the same gates on Python 3.11 and 3.12 and builds/smokes the Docker
+CI runs the same gates on Python 3.12 and builds/smokes the Docker
 image.
 
 ---

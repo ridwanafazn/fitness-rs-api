@@ -1,5 +1,5 @@
 # Runtime dependencies (pinned for reproducible deploys).
-# Python 3.11+ is required by the current FastAPI/Starlette generation.
+# Python 3.12+ is required by the pinned numpy and Deprecated releases.
 annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.16.0

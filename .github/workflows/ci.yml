@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.11", "3.12"]
+        python-version: ["3.12"]
     env:
       PYTHONPATH: .
       ENVIRONMENT: test
@@ -39,7 +39,9 @@ jobs:
       - name: Tests
         run: pytest -q --cov=app --cov-report=term-missing
       - name: Dependency audit
-        run: pip-audit -r requirements.txt --progress-spinner off
+        # CVE-2026-137940: pillow ImageMath crash, no fixed release yet. Pillow is only
+        # a reportlab dependency and the app never uses ImageMath. Remove once fixed.
+        run: pip-audit -r requirements.txt --progress-spinner off --ignore-vuln CVE-2026-137940
 
   docker:
     name: Docker build

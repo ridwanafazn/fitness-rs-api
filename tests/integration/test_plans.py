@@ -255,6 +255,65 @@ def test_import_recommendation_result(plan_client, auth_headers):
 
 
 @pytest.mark.integration
+@pytest.mark.parametrize(
+    ("overrides", "days"),
+    [
+        pytest.param({"injuries": ["knee"]}, (2, 3, 4, 5), id="knee"),
+        pytest.param({"height_cm": 170, "weight_kg": 85}, (1, 2, 3, 4, 5), id="overweight"),
+    ],
+)
+def test_plans_with_cardio_days_can_be_saved(plan_client, auth_headers, overrides, days):
+    cardio_counts = set()
+    for available_days in days:
+        for seed in range(6):
+            body = plan_body(
+                recommendation=recommendation_body(
+                    available_days=available_days, seed=seed, **overrides
+                )
+            )
+            response = create_plan(
+                plan_client, auth_headers, key=f"cardio-{available_days}-{seed}", body=body
+            )
+            assert response.status_code == 201, response.text
+            cardio_counts.update(
+                len(day["exercises"])
+                for day in response.json()["days"]
+                if day["day_focus"] == "cardio"
+            )
+    # The seeds must exercise the trimmed sessions, not only full ones.
+    assert cardio_counts & {1, 2}
+
+
+@pytest.mark.integration
+def test_import_rejects_wrong_exercise_count(plan_client, auth_headers):
+    rec_payload = recommendation_body(height_cm=170, weight_kg=85)
+    result = plan_client.post("/api/v1/recommendation/", json=rec_payload).json()
+    assert result["schedule"] == {"day_1": "upper", "day_2": "cardio"}
+    upper, cardio = (day["exercises"] for day in result["days"])
+    walking = {**cardio[0], "exercise_id": "3498"}
+
+    cases = {
+        "short-upper": (upper[:-1], cardio),
+        "empty-cardio": (upper, []),
+        "long-cardio": (upper, [walking] * 4),
+    }
+    for name, (upper_exercises, cardio_exercises) in cases.items():
+        days = [
+            {**result["days"][0], "exercises": upper_exercises},
+            {**result["days"][1], "exercises": cardio_exercises},
+        ]
+        response = plan_client.post(
+            "/api/v1/plans/import",
+            json={"recommendation": rec_payload, "result": {**result, "days": days}},
+            headers={**auth_headers, "Idempotency-Key": f"import-{name}"},
+        )
+        assert response.status_code == 422, name
+        error = response.json()["error"]
+        assert error["code"] == "plan_invalid", name
+        assert error["details"]["received"] in {0, 4}, name
+
+
+@pytest.mark.integration
 def test_plan_ownership_and_versions(plan_client, token_factory):
     alice = {"Authorization": f"Bearer {token_factory('alice')}"}
     bob = {"Authorization": f"Bearer {token_factory('bob')}"}

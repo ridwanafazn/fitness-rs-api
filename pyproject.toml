@@ -7,7 +7,7 @@ name = "fitness-rs-api"
 version = "2.0.0"
 description = "Hybrid rule-based + genetic-algorithm fitness recommender API"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 license = { text = "MIT" }
 authors = [{ name = "Ridwan Ahmad Fauzan" }]
 dependencies = [
@@ -60,13 +60,13 @@ show_missing = true
 skip_covered = true
 
 [tool.ruff]
-target-version = "py311"
+target-version = "py312"
 line-length = 100
 src = ["app", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP", "SIM", "C4", "PIE", "RET"]
-# Keep the existing typing style for a focused diff; the runtime is Python 3.11+.
+# Keep the existing typing style for a focused diff; the runtime is Python 3.12+.
 ignore = ["E501", "UP006", "UP035", "UP045", "B008"]
 
 [tool.ruff.lint.isort]
@@ -76,7 +76,7 @@ known-first-party = ["app", "tests"]
 quote-style = "double"
 
 [tool.mypy]
-python_version = "3.11"
+python_version = "3.12"
 mypy_path = "."
 explicit_package_bases = true
 warn_unused_ignores = true

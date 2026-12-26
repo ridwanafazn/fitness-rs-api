@@ -36,7 +36,11 @@ from app.core.errors import (
 )
 from app.db.models import Plan, PlanDay, PlanExercise, PlanShare, PlanVersion
 from app.domain.constants import BodyPart, Equipment, Focus
-from app.domain.focus import is_exercise_focus, num_exercises_for_focus
+from app.domain.focus import (
+    is_exercise_focus,
+    min_exercises_for_focus,
+    num_exercises_for_focus,
+)
 from app.domain.injuries import map_injury_to_body_parts
 from app.domain.models import Exercise, UserProfile
 from app.schemas.plans import (
@@ -151,10 +155,16 @@ def _validate_response(
             )
 
         required = num_exercises_for_focus(focus)
-        if len(day.exercises) != required:
+        minimum = min_exercises_for_focus(focus)
+        if not minimum <= len(day.exercises) <= required:
             raise PlanValidationError(
                 "Jumlah exercise pada hari tidak sesuai fokus.",
-                details={"day": day.day, "expected": required, "received": len(day.exercises)},
+                details={
+                    "day": day.day,
+                    "expected": required,
+                    "minimum": minimum,
+                    "received": len(day.exercises),
+                },
             )
 
         seen_exercise_ids: set[str] = set()

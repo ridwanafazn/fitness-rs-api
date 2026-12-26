@@ -117,6 +117,9 @@ For each day:
   uniform crossover, random mutation 12% of genes, 3 kept parents,
   `saturate_8`.
 
+After the GA, a cardio day is trimmed to one run, or to two exercises when it
+contains indoor cardio. A finished cardio day therefore has 1–3 exercises.
+
 Fitness (higher is better):
 
 | Term | Weight |
