@@ -29,3 +29,14 @@ def num_exercises_for_focus(focus: str | Focus) -> int:
     if target in SPECIFIC_BODY_PART_FOCUSES:
         return 4
     return 5
+
+
+def min_exercises_for_focus(focus: str | Focus) -> int:
+    """Fewest exercises a finished day may have.
+
+    The optimizer trims cardio days to one run or two indoor sessions, so a
+    valid cardio day can be shorter than ``num_exercises_for_focus``.
+    """
+
+    target = coerce_focus(focus)
+    return 1 if target is Focus.CARDIO else num_exercises_for_focus(target)

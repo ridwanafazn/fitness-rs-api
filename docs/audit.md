@@ -59,12 +59,12 @@ still intentionally left for future work.
 - CSV path resolved from the project root, not the process CWD.
 - Dead `csv_loader.py`, `dependencies.py`, and empty `app/models` removed.
 - `pyproject.toml` with Ruff, mypy, pytest, and coverage configuration.
-- 288 tests covering rules, injuries, focus, fitness, dataset, GA, API, P0.1
+- 291 tests covering rules, injuries, focus, fitness, dataset, GA, API, P0.1
   auth/profile/consent, P0.2 plan lifecycle, P0.3 workout execution, P0.4
   feedback/safety, P1.1 progress, P1.2 trainer workspace, P1.3 notifications,
   P2.1 free organizations, P2.2 research, P2.3 ops/outbox lease, and SQLite
   migration upgrade/downgrade.
-- GitHub Actions CI for Python 3.11/3.12 and Docker build.
+- GitHub Actions CI for Python 3.12 and Docker build.
 - Docker runs as a non-root user and has a health check.
 - Structured JSON logging and `/ready`.
 

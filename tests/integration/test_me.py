@@ -296,7 +296,7 @@ def test_onboarding_roundtrip(auth_client, auth_headers, db_session):
     profile = profile_response.json()
     assert profile["profile"]["goal"] == "muscle_gain"
     assert profile["profile"]["timezone"] == "Asia/Jakarta"
-    assert profile["equipment"] == ["dumbbell", "body weight"]
+    assert sorted(profile["equipment"]) == ["body weight", "dumbbell"]
     assert len(profile["injuries"]) == 1
     assert profile["injuries"][0]["term"] == "knee"
     assert "quadriceps" in profile["injuries"][0]["body_parts"]
