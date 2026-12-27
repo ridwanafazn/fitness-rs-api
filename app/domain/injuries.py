@@ -8,7 +8,8 @@ the most dangerous failure mode for a fitness recommender.
 
 from __future__ import annotations
 
-from typing import Iterable, List, Set
+from dataclasses import dataclass
+from typing import FrozenSet, Iterable, List, Set
 
 from app.core.errors import UnknownInjuryError
 from app.domain.constants import (
@@ -18,6 +19,40 @@ from app.domain.constants import (
     normalise_injury_token,
     supported_injury_terms,
 )
+from app.domain.models import Exercise
+from app.domain.movement_limits import INJURY_EXERCISE_LIMITS
+
+
+@dataclass(frozen=True)
+class InjuryRestrictions:
+    """Everything a set of injuries rules out: body parts and single exercises."""
+
+    body_parts: FrozenSet[BodyPart] = frozenset()
+    exercise_ids: FrozenSet[str] = frozenset()
+
+    def blocks(self, exercise: Exercise) -> bool:
+        return (
+            exercise.body_part in self.body_parts or exercise.exercise_id in self.exercise_ids
+        )
+
+
+def restrictions_for(injuries: Iterable[str]) -> InjuryRestrictions:
+    """Resolve injury terms to restrictions, rejecting unknown terms."""
+
+    terms = list(injuries)
+    return InjuryRestrictions(
+        body_parts=frozenset(map_injury_to_body_parts(terms)),
+        exercise_ids=frozenset().union(*(_exercise_limits(term) for term in terms)),
+    )
+
+
+def _exercise_limits(raw: str) -> FrozenSet[str]:
+    term = normalise_injury_token(raw)
+    if term not in INJURY_EXERCISE_LIMITS and term not in INJURY_ALIASES:
+        # A muscle name gets the limits of the body part it belongs to.
+        part = MUSCLE_TO_BODY_PART.get(term)
+        term = part.value if part else term
+    return INJURY_EXERCISE_LIMITS.get(term, frozenset())
 
 
 def map_injury_to_body_parts(injuries: Iterable[str]) -> Set[BodyPart]:

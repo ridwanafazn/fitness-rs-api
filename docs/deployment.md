@@ -38,6 +38,9 @@ P0.1 database and auth:
     `NEON_AUTH_BASE_URL`; override only if needed
 - `CONSENT_POLICY_VERSION=2026-01`
 - `ACCOUNT_DELETION_GRACE_DAYS=30`
+- `ACCOUNT_PURGE_ENABLED=true` permanently deletes due accounts at startup and
+  daily. Run `python scripts/purge_accounts.py --dry-run` first: old requests may
+  already be due.
 
 P0.2 plans:
 
@@ -57,7 +60,7 @@ P0.4 feedback/safety:
   per-user limits.
 - `ALERT_WEBHOOK_URL` is optional; critical reports use it with a PII-free
   payload.
-- Seed `platform_admin` manually; see `p0-4-feedback-and-safety.md`.
+- Grant `platform_admin` with `python scripts/grant_admin.py <user-id>`.
 
 P1.1 progress:
 

@@ -1,13 +1,14 @@
 """Exercise pool filtering with hard injury constraints.
 
-Safety rule: an exercise pool must never contain a body part that is in the
-user's injury set.  If the remaining pool is too small we return the small pool
-and let the orchestration layer raise a 422; we do not "helpfully" fall back to
-the full dataset.
+Safety rule: an exercise pool must never contain an exercise that the user's
+injuries rule out, by body part or by movement.  If the remaining pool is too
+small we return the small pool and let the orchestration layer raise a 422; we
+do not "helpfully" fall back to the full dataset.
 """
 
 from __future__ import annotations
 
+from collections import Counter
 from typing import Dict, Iterable, List, Mapping, Optional, Set
 
 from app.core.errors import InsufficientPoolError
@@ -16,7 +17,7 @@ from app.domain.focus import (
     is_exercise_focus,
     num_exercises_for_focus,
 )
-from app.domain.injuries import map_injury_to_body_parts
+from app.domain.injuries import InjuryRestrictions, restrictions_for
 from app.domain.models import Exercise
 from app.services.dataset import Dataset
 
@@ -31,11 +32,30 @@ def _matches_equipment(exercise: Exercise, preferred_equipment: Set[Equipment]) 
     return bool(set(exercise.equipment) & preferred_equipment)
 
 
+def parts_to_avoid(dataset: Dataset, restrictions: InjuryRestrictions) -> Set[BodyPart]:
+    """Body parts the schedule must not build a day around.
+
+    Besides the injured parts, this covers parts where movement limits leave
+    too few exercises to fill a day.
+    """
+
+    remaining = Counter(
+        exercise.body_part
+        for exercise in dataset.exercises
+        if not restrictions.blocks(exercise)
+    )
+    return {
+        part
+        for part in BodyPart
+        if remaining[part] < num_exercises_for_focus(Focus(part.value))
+    }
+
+
 def filter_exercises(
     dataset: Dataset,
     *,
     focus: Focus,
-    injured_parts: Set[BodyPart],
+    restrictions: InjuryRestrictions,
     preferred_equipment: Set[Equipment],
     required: int,
 ) -> List[Exercise]:
@@ -45,7 +65,7 @@ def filter_exercises(
     relaxes injuries.
     """
 
-    safe = [exercise for exercise in dataset.exercises if exercise.body_part not in injured_parts]
+    safe = [exercise for exercise in dataset.exercises if not restrictions.blocks(exercise)]
 
     focus_safe = [exercise for exercise in safe if is_exercise_focus(exercise.body_part, focus)]
 
@@ -95,7 +115,7 @@ def build_daily_pool(
         InsufficientPoolError: if a day has fewer than the required exercises.
     """
 
-    injured_parts = map_injury_to_body_parts(injuries)
+    restrictions = restrictions_for(injuries)
     preferred = set(preferred_equipment)
     daily_pool: Dict[str, List[Exercise]] = {}
 
@@ -104,7 +124,7 @@ def build_daily_pool(
         pool = filter_exercises(
             dataset,
             focus=focus,
-            injured_parts=injured_parts,
+            restrictions=restrictions,
             preferred_equipment=preferred,
             required=required,
         )
@@ -115,7 +135,7 @@ def build_daily_pool(
                     "focus": focus.value,
                     "required": required,
                     "available": len(pool),
-                    "injuries": sorted(part.value for part in injured_parts),
+                    "injuries": sorted(part.value for part in restrictions.body_parts),
                     "hint": (
                         "Kurangi area cedera atau longgarkan preferensi alat. "
                         "Sistem tidak akan mengembalikan latihan yang cedera."

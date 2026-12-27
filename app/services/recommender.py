@@ -7,16 +7,16 @@ service is the single place that composes those pieces.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Dict, Optional, Set, Tuple
+from typing import Dict, Optional, Tuple
 
 from app.core.config import Settings
 from app.core.errors import InsufficientPoolError, ServiceUnavailableError
 from app.domain.constants import BodyPart, Equipment, Focus
-from app.domain.injuries import map_injury_to_body_parts
+from app.domain.injuries import InjuryRestrictions, restrictions_for
 from app.domain.models import DayPlan, RecommendationPlan, UserProfile
 from app.domain.rules import build_rule_result
 from app.services.dataset import Dataset
-from app.services.exercise_filter import build_daily_pool
+from app.services.exercise_filter import build_daily_pool, parts_to_avoid
 from app.services.genetic_optimizer import (
     GAConfig,
     generate_seed,
@@ -50,13 +50,13 @@ class Recommender:
     def _validate_selected(
         self,
         daywise: Dict[str, DayPlan],
-        injured_parts: Set[BodyPart],
+        restrictions: InjuryRestrictions,
     ) -> None:
         for day_key, day in daywise.items():
             if not day.exercises:
                 raise ServiceUnavailableError(f"Tidak ada latihan yang dihasilkan untuk {day_key}.")
             for exercise in day.exercises:
-                if exercise.body_part in injured_parts:
+                if restrictions.blocks(exercise):
                     # This should be impossible because the pool excludes
                     # injuries; keep the check as a final safety net.
                     raise ServiceUnavailableError(
@@ -65,14 +65,14 @@ class Recommender:
                     )
 
     def recommend(self, profile: UserProfile) -> RecommendationPlan:
-        injured_parts = map_injury_to_body_parts(profile.injuries)
+        restrictions = restrictions_for(profile.injuries)
 
         rule_result = build_rule_result(
             gender=profile.gender,
             bmi=profile.bmi,
             available_days=profile.available_days,
             preferred_body_part=profile.preferred_body_part,
-            injured_body_parts=injured_parts,
+            injured_body_parts=parts_to_avoid(self.dataset, restrictions),
         )
 
         daily_pool = build_daily_pool(
@@ -86,7 +86,7 @@ class Recommender:
         daywise = run_ga_schedule(
             rule_result.schedule,
             daily_pool,
-            injured_body_parts=injured_parts,
+            injured_body_parts=set(restrictions.body_parts),
             preferred_body_parts=set(profile.preferred_body_part),
             config=self._ga_config(seed),
         )
@@ -94,7 +94,7 @@ class Recommender:
         if set(daywise) != set(rule_result.schedule):
             raise ServiceUnavailableError("Jadwal tidak lengkap: beberapa hari gagal dioptimasi.")
 
-        self._validate_selected(daywise, injured_parts)
+        self._validate_selected(daywise, restrictions)
 
         days: Tuple[DayPlan, ...] = tuple(daywise[day_key] for day_key in rule_result.schedule)
 
@@ -119,7 +119,7 @@ class Recommender:
         preferred_body_part: Tuple[BodyPart, ...] = (),
         seed: Optional[int] = None,
     ) -> Tuple[DayPlan, int]:
-        injured_parts = map_injury_to_body_parts(injuries)
+        restrictions = restrictions_for(injuries)
 
         daily_pool = build_daily_pool(
             schedule={"day_1": focus},
@@ -132,7 +132,7 @@ class Recommender:
         daywise = run_ga_schedule(
             {"day_1": focus},
             daily_pool,
-            injured_body_parts=injured_parts,
+            injured_body_parts=set(restrictions.body_parts),
             preferred_body_parts=set(preferred_body_part),
             config=self._ga_config(actual_seed),
         )
@@ -143,5 +143,5 @@ class Recommender:
             )
 
         day = daywise["day_1"]
-        self._validate_selected({"day_1": day}, injured_parts)
+        self._validate_selected({"day_1": day}, restrictions)
         return day, actual_seed

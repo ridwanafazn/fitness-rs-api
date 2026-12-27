@@ -201,19 +201,10 @@ ALERT_WEBHOOK_URL=https://hooks.slack.com/...
 alembic upgrade head
 ```
 
-Grant platform admin manually:
+Grant platform admin manually. The user ID is under Akun > Advanced in the app:
 
-```sql
-INSERT INTO user_roles (id, user_id, role, granted_at)
-SELECT gen_random_uuid(), id, 'platform_admin', now()
-FROM users
-WHERE email = 'admin@example.com'
-  AND NOT EXISTS (
-    SELECT 1 FROM user_roles
-    WHERE user_id = users.id
-      AND role = 'platform_admin'
-      AND org_id IS NULL
-  );
+```bash
+python scripts/grant_admin.py <user-id>
 ```
 
 ## Known limitations

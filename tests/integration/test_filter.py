@@ -4,6 +4,7 @@ import pytest
 
 from app.core.errors import InsufficientPoolError
 from app.domain.constants import BodyPart, Equipment, Focus
+from app.domain.injuries import InjuryRestrictions, restrictions_for
 from app.services.dataset import load_dataset
 from app.services.exercise_filter import build_daily_pool, filter_exercises
 
@@ -14,7 +15,7 @@ def test_injured_focus_returns_empty_not_full_dataset(dataset_path):
     pool = filter_exercises(
         dataset,
         focus=Focus.CHEST,
-        injured_parts={BodyPart.CHEST},
+        restrictions=restrictions_for(["chest"]),
         preferred_equipment=set(),
         required=4,
     )
@@ -38,7 +39,7 @@ def test_equipment_preference_is_respected_when_pool_is_large(dataset_path):
     pool = filter_exercises(
         dataset,
         focus=Focus.CHEST,
-        injured_parts=set(),
+        restrictions=InjuryRestrictions(),
         preferred_equipment={Equipment.DUMBBELL},
         required=4,
     )
@@ -55,7 +56,7 @@ def test_fullbody_excludes_cardio(dataset_path):
     pool = filter_exercises(
         dataset,
         focus=Focus.FULLBODY,
-        injured_parts=set(),
+        restrictions=InjuryRestrictions(),
         preferred_equipment=set(),
         required=5,
     )
@@ -69,12 +70,7 @@ def test_knee_injury_does_not_return_leg_exercises(dataset_path):
     pool = filter_exercises(
         dataset,
         focus=Focus.UPPER,
-        injured_parts={
-            BodyPart.QUADRICEPS,
-            BodyPart.HAMSTRINGS,
-            BodyPart.GLUTES,
-            BodyPart.CALVES,
-        },
+        restrictions=restrictions_for(["knee"]),
         preferred_equipment=set(),
         required=5,
     )

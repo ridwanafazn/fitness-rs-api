@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 from contextlib import asynccontextmanager
+from threading import Event, Thread
 from typing import AsyncIterator, Optional
 
 from fastapi import Depends, FastAPI, Request
@@ -34,6 +35,7 @@ from app.core.middleware import (
 from app.core.redis import redis_is_ready
 from app.core.security import require_metrics_token
 from app.db.session import database_is_ready, dispose_database, init_database
+from app.services.account_deletion import run_purge_loop
 from app.services.dataset import clear_dataset_cache, get_dataset
 
 logger = logging.getLogger("fitness_api")
@@ -137,9 +139,18 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                 "auth_profiles_enabled": app_settings.auth_profiles_enabled,
             },
         )
+        stop_purge = Event()
+        if app_settings.account_purge_enabled and session_factory is not None:
+            Thread(
+                target=run_purge_loop,
+                args=(session_factory, stop_purge),
+                name="account-purge",
+                daemon=True,
+            ).start()
         try:
             yield
         finally:
+            stop_purge.set()
             dispose_database(engine)
             logger.info("shutdown")
 
