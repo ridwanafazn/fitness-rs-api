@@ -218,6 +218,29 @@ def test_feedback_validation_and_ownership(feedback_client, auth_headers, token_
 
 
 @pytest.mark.integration
+def test_feedback_history_only_shows_own_feedback(feedback_client, auth_headers, token_factory):
+    other = {"Authorization": f"Bearer {token_factory('user-2')}"}
+    for comment in ("pertama", "kedua"):
+        response = feedback_client.post(
+            "/api/v1/feedback", headers=auth_headers, json={"comment": comment}
+        )
+        assert response.status_code == 201, response.text
+    feedback_client.post("/api/v1/feedback", headers=other, json={"comment": "rahasia"})
+
+    first = feedback_client.get("/api/v1/feedback?limit=1", headers=auth_headers).json()
+    assert [item["comment"] for item in first["items"]] == ["kedua"]
+    rest = feedback_client.get(
+        f"/api/v1/feedback?cursor={first['next_cursor']}", headers=auth_headers
+    ).json()
+    assert [item["comment"] for item in rest["items"]] == ["pertama"]
+    assert rest["next_cursor"] is None
+
+    theirs = feedback_client.get("/api/v1/feedback", headers=other).json()
+    assert [item["comment"] for item in theirs["items"]] == ["rahasia"]
+    assert feedback_client.get("/api/v1/feedback").status_code == 401
+
+
+@pytest.mark.integration
 def test_feedback_rate_limit(feedback_client, auth_headers):
     for index in range(2):
         response = feedback_client.post(
