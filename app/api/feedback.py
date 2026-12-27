@@ -88,6 +88,34 @@ def create_feedback_endpoint(
     return serialize_feedback(feedback)
 
 
+@router.get(
+    "",
+    response_model=FeedbackListResponse,
+    summary="Riwayat feedback milik pengguna",
+    responses={
+        **_COMMON_RESPONSES,
+        422: {"model": ErrorResponse, "description": "Cursor tidak valid"},
+    },
+)
+def list_own_feedback_endpoint(
+    principal: Principal = Depends(get_current_principal),
+    session: Session = Depends(get_db_session),
+    limit: int = Query(default=50, ge=1, le=100),
+    cursor: Optional[str] = Query(default=None, max_length=64),
+) -> FeedbackListResponse:
+    feedback, next_cursor = list_feedback(
+        session,
+        plan_id=None,
+        limit=limit,
+        cursor=cursor,
+        owner_user_id=principal.user.id,
+    )
+    return FeedbackListResponse(
+        items=[serialize_feedback(item) for item in feedback],
+        next_cursor=next_cursor,
+    )
+
+
 @safety_router.post(
     "",
     response_model=UnsafeReportOut,

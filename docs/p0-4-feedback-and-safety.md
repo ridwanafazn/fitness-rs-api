@@ -60,6 +60,7 @@ Mounted only when `FEEDBACK_ENABLED=true`:
 | Method | Path | Purpose |
 |---|---|---|
 | POST | `/api/v1/feedback` | Submit plan/workout feedback |
+| GET | `/api/v1/feedback` | List your own feedback, newest first |
 | POST | `/api/v1/safety-reports` | Report an unsafe exercise |
 | GET | `/api/v1/admin/safety-reports` | Admin queue (`status`, `severity`, cursor) |
 | PATCH | `/api/v1/admin/safety-reports/{id}` | Triage/escalate/resolve |
