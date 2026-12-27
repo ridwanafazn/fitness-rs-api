@@ -34,7 +34,7 @@ from app.db.models import (
 )
 from app.domain.constants import BodyPart, Equipment, Focus
 from app.domain.focus import is_exercise_focus
-from app.domain.injuries import map_injury_to_body_parts
+from app.domain.injuries import restrictions_for
 from app.schemas.recommendation import ErrorDetail
 from app.schemas.workouts import (
     ExerciseSubstituteSyncPayload,
@@ -789,10 +789,9 @@ def _substitute_exercise(
             details={"exercise_id": replacement.exercise_id},
         )
 
-    injured_parts = map_injury_to_body_parts(workout.injuries)
-    if replacement.body_part in injured_parts:
+    if restrictions_for(workout.injuries).blocks(replacement):
         raise WorkoutValidationError(
-            "Exercise pengganti berada pada area cedera.",
+            "Exercise pengganti tidak aman untuk cedera Anda.",
             details={"exercise_id": replacement.exercise_id},
         )
     if not is_exercise_focus(replacement.body_part, Focus(workout.focus)):

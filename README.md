@@ -303,7 +303,8 @@ All settings are environment variables (see `.env.example`):
 | `OPS_ENABLED` | `false` | Mount platform-admin ops status endpoint |
 | `NOTIFICATION_OUTBOX_LEASE_SECONDS` | `300` | Worker claim lease |
 | `CONSENT_POLICY_VERSION` | `2026-01` | Consent policy version |
-| `ACCOUNT_DELETION_GRACE_DAYS` | `30` | Hard-delete window (job future work) |
+| `ACCOUNT_DELETION_GRACE_DAYS` | `30` | Days before a requested deletion becomes permanent |
+| `ACCOUNT_PURGE_ENABLED` | `false` | Permanently delete due accounts at startup and daily |
 | `RATE_LIMIT_ENABLED` | `true` | Enable the rate-limit middleware |
 | `RATE_LIMIT` | `120/minute` | Default limit |
 | `RATE_LIMIT_STORAGE_URI` | `memory://` | Redis URI for multi-instance limiting |

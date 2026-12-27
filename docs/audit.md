@@ -59,7 +59,7 @@ still intentionally left for future work.
 - CSV path resolved from the project root, not the process CWD.
 - Dead `csv_loader.py`, `dependencies.py`, and empty `app/models` removed.
 - `pyproject.toml` with Ruff, mypy, pytest, and coverage configuration.
-- 293 tests covering rules, injuries, focus, fitness, dataset, GA, API, P0.1
+- 312 tests covering rules, injuries, focus, fitness, dataset, GA, API, P0.1
   auth/profile/consent, P0.2 plan lifecycle, P0.3 workout execution, P0.4
   feedback/safety, P1.1 progress, P1.2 trainer workspace, P1.3 notifications,
   P2.1 free organizations, P2.2 research, P2.3 ops/outbox lease, and SQLite
@@ -224,15 +224,17 @@ still intentionally left for future work.
 
 ## Known limitations / future work
 
-- Injury mapping is body-part based, not movement-pattern based.
+- Injury limits combine body parts with a list of exercises per injury
+  (`app/domain/movement_limits.py`). The list is a heuristic and has not been
+  reviewed by a trainer or clinician.
 - Dataset is 222 exercises; hamstrings and neck are underrepresented.
 - Fitness weights are inherited from the thesis and are not clinically tuned.
 - No multi-expert validation, user study, or ablation in this engineering pass.
 - P0.1–P1.1 are live on Railway with their frontend screens. P1.2–P2.3 are
   implemented but flag-off, with no frontend. The old Render service is still up
   with every flag off and should be retired.
-- Account deletion currently records a request; the hard-delete retention job
-  is future work.
+- Account deletion is permanent only while `ACCOUNT_PURGE_ENABLED=true` or
+  `scripts/purge_accounts.py` is run. There is no way to cancel a request.
 - The global rate-limit middleware is IP-based; feedback/safety and
   research-event endpoints also enforce per-user hourly limits.
 - P0.2 PDF/ICS export is synchronous in-process; move to a worker/object storage

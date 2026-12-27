@@ -244,10 +244,19 @@ Grant or revoke a consent kind.
 ### `DELETE /api/v1/me`
 
 Creates an account-deletion request. Returns `202 Accepted` with the request id,
-`requested_at`, and `scheduled_for`. A retention job is intended to perform the
-hard delete after `ACCOUNT_DELETION_GRACE_DAYS` (default 30); the job is not
-implemented yet. After the request, the user's token is rejected with
-`403 account_deletion_pending`.
+`requested_at`, and `scheduled_for`. After the request, the user's token is
+rejected with `403 account_deletion_pending`.
+
+After `ACCOUNT_DELETION_GRACE_DAYS` (default 30) the account is due for permanent
+deletion. With `ACCOUNT_PURGE_ENABLED=true` the API deletes due accounts at
+startup and then daily; `scripts/purge_accounts.py` does the same on demand, and
+`--dry-run` only counts them. Each account is one transaction:
+
+- the user row and everything that cascades from it;
+- the Neon Auth user, credentials and sessions in the `neon_auth` schema;
+- invitations sent to the user's email;
+- the text of their safety reports and the user id in the audit log. The rows
+  themselves stay, without anything that identifies the user.
 
 ### `GET /api/v1/me/export`
 

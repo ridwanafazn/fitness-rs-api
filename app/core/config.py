@@ -82,6 +82,8 @@ class Settings(BaseSettings):
 
     consent_policy_version: str = "2026-01"
     account_deletion_grace_days: int = Field(default=30, ge=1, le=365)
+    # Permanently deletes due accounts at startup and then daily.
+    account_purge_enabled: bool = False
 
     # P0.2 plan lifecycle. Requires P0.1 auth/profile endpoints and a database.
     plans_enabled: bool = False

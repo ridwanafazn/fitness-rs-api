@@ -41,7 +41,7 @@ from app.domain.focus import (
     min_exercises_for_focus,
     num_exercises_for_focus,
 )
-from app.domain.injuries import map_injury_to_body_parts
+from app.domain.injuries import restrictions_for
 from app.domain.models import Exercise, UserProfile
 from app.schemas.plans import (
     PlanDayOut,
@@ -135,7 +135,7 @@ def _validate_response(
         )
 
     by_id = _dataset_index(dataset)
-    injured_parts = map_injury_to_body_parts(request.injuries)
+    restrictions = restrictions_for(request.injuries)
     seen_day_numbers: set[int] = set()
 
     for day in response.days:
@@ -182,9 +182,9 @@ def _validate_response(
                     "Exercise tidak ada di dataset.",
                     details={"exercise_id": item.exercise_id},
                 )
-            if dataset_exercise.body_part in injured_parts:
+            if restrictions.blocks(dataset_exercise):
                 raise PlanValidationError(
-                    "Plan mengandung exercise pada area cedera.",
+                    "Plan mengandung exercise yang tidak aman untuk cedera Anda.",
                     details={
                         "day": day.day,
                         "exercise_id": item.exercise_id,
@@ -636,7 +636,7 @@ def _choose_replacement(
     focus: Focus,
 ) -> Exercise:
     by_id = _dataset_index(dataset)
-    injured_parts = map_injury_to_body_parts(injuries)
+    restrictions = restrictions_for(injuries)
     used_ids = {
         exercise.exercise_id
         for day in days
@@ -651,9 +651,9 @@ def _choose_replacement(
                 "Exercise pengganti tidak ditemukan.",
                 details={"exercise_id": explicit_exercise_id},
             )
-        if replacement.body_part in injured_parts:
+        if restrictions.blocks(replacement):
             raise PlanValidationError(
-                "Exercise pengganti berada pada area cedera.",
+                "Exercise pengganti tidak aman untuk cedera Anda.",
                 details={"exercise_id": explicit_exercise_id},
             )
         if not is_exercise_focus(replacement.body_part, focus):
@@ -677,7 +677,7 @@ def _choose_replacement(
     pool = filter_exercises(
         dataset,
         focus=focus,
-        injured_parts=injured_parts,
+        restrictions=restrictions,
         preferred_equipment=preferred_equipment,
         required=1,
     )
@@ -753,7 +753,7 @@ def _generate_candidates(
     pool = filter_exercises(
         recommender.dataset,
         focus=focus,
-        injured_parts=map_injury_to_body_parts(injuries),
+        restrictions=restrictions_for(injuries),
         preferred_equipment=set(preferred_equipment),
         required=needed,
     )
