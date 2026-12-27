@@ -88,5 +88,5 @@ AUTH_ALGORITHMS=EdDSA
 5. Sign in through Neon Auth and confirm `GET /api/v1/me`.
 6. Test plan create/export and workout start/sync.
 
-Production runs on Railway. The old Render service is still up with feature flags
-disabled and without `DATABASE_URL`; do not enable features there. Retire it.
+Production runs on Railway. The owner switched off the old Render service on
+2026-12-27.
